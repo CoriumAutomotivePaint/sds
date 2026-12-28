@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<title>Corium admin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Roboto:wght@400;500;700&display=swap');
+:root{color-scheme:dark;--a:#c8a961;--p:#111;--p2:#181818;--l:#353535;--s:#b0b0b0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#f5f5f7;font:16px/1.45 Roboto,Arial,sans-serif}
+.in{max-width:1120px;margin:auto;padding-inline:16px}
+header{background:var(--p2);border-bottom:1px solid var(--l)}header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:12px}header img{height:40px}header .sp{flex:1}
+h1,h2,button,.b{font-family:Montserrat,Arial,sans-serif}h1{font-size:28px;margin:28px 0 4px}h2{font-size:19px;margin:0 0 12px}
+button,.b,input,select{font-size:16px;min-height:44px;border-radius:9px}
+button,.b{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;font-weight:600;border:1px solid var(--l);background:none;color:#fff;cursor:pointer;text-decoration:none;font-size:15px}
+button.g{background:var(--a);border-color:var(--a);color:#0a0a0a}button:hover,.b:hover{border-color:var(--a)}button:disabled{opacity:.5}
+input,select{font-family:Roboto,Arial,sans-serif;width:100%;padding:0 11px;border:1px solid #555;background:var(--p);color:#fff}
+label{display:grid;gap:4px;font-size:14px;color:var(--s)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#drop{margin:18px 0 26px;border:2px dashed var(--a);border-radius:14px;padding:26px 16px;text-align:center;background:var(--p)}#drop.on{background:#2c2616}#drop p{margin:6px auto 14px;color:var(--s);max-width:60ch}#drop b{font:700 20px Montserrat,Arial,sans-serif}
+#queue{border:1px solid var(--a);border-radius:14px;padding:16px;margin-bottom:28px;background:var(--p)}
+.q{display:grid;grid-template-columns:1fr 1.6fr 1.1fr 82px 78px 150px 44px;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--l)}.q .f{grid-column:1/-1;font-size:14px;overflow-wrap:anywhere}.q .f em{font-style:normal;color:var(--a);margin-left:8px}.q .f em.e{color:#ff9c8f}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#tools{display:flex;gap:10px;margin:14px 0}#tools input{flex:1}
+.r{display:grid;grid-template-columns:110px 1fr 420px 72px;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--l);border-top:0;background:var(--p)}.r:first-child{border-top:1px solid var(--l);border-radius:12px 12px 0 0}.r:last-child{border-radius:0 0 12px 12px}.r small{display:block;color:var(--s)}
+.sl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sl button{padding:0 4px;font:500 14px Roboto,Arial,sans-serif;border-style:dashed;color:var(--s)}.sl .y{border-style:solid;border-color:var(--a);color:var(--a)}
+#empty{padding:36px;text-align:center;color:var(--s);border:1px solid var(--l);border-radius:12px}
+dialog{width:min(520px,calc(100vw - 20px));border:1px solid #555;border-radius:16px;background:var(--p2);color:#fff;padding:20px}dialog::backdrop{background:#000b}dialog form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gate{max-width:420px;margin:9vh auto;display:grid;gap:14px;padding:24px;border:1px solid var(--l);border-radius:16px;background:var(--p2)}#gate img{height:56px;justify-self:start}#gate p{margin:0;color:var(--s)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:9px;max-width:92vw;z-index:9}dialog .err{color:#ff9c8f;margin:0}
+@media(max-width:860px){.r{grid-template-columns:1fr 72px}.r .sl{grid-column:1/-1;grid-row:3}.r .nm{grid-column:1/-1;grid-row:2}.q{grid-template-columns:1fr 1fr}.q .f{grid-column:1/-1}}
+</style></head><body>
+<form id="gate" hidden><img src="logo.png" alt="Corium Automotive Paint"><h2>Admin login</h2><p>Paste your GitHub access key. It works like a password, so keep it private.</p>
+<label id="gr" hidden>GitHub repository<input id="repo" autocomplete="off" placeholder="yourname/sds"></label>
+<label>Access key<input id="pw" type="password" required autocomplete="current-password" placeholder="github_pat_…"></label>
+<label style="display:flex;align-items:center;gap:10px"><input id="keep" type="checkbox" style="width:22px;min-height:22px;accent-color:var(--a)">Remember me on this computer</label>
+<button class="g" id="login">Log in</button><p style="font-size:14px">No key yet, or has it expired? <a style="color:var(--a)" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Corium+data+sheets&expires_in=365&contents=write">Create one on GitHub</a></p></form>
+<div id="app" hidden><header><div class="in"><img src="logo.png" alt="Corium Automotive Paint"><span class="sp"></span><a class="b" href="./" target="_blank">View customer page</a><button id="set">Settings</button><button id="out">Log out</button></div></header>
+<main class="in"><h1>Data sheets</h1><div id="stat"></div>
+<div id="drop"><b>Drop PDF files here</b><p>Upload many at once. Name them like "CX9200 SDS EN.pdf" and the details fill in for you.</p><button class="g" id="choose" type="button">Choose PDF files</button><input id="files" type="file" accept="application/pdf,.pdf" multiple hidden></div>
+<div id="queue" hidden><h2>Check, then upload</h2><div id="qs"></div><div class="act"><button class="g" id="go">Upload all</button><button id="cancel">Cancel</button></div></div>
+<div id="tools"><input id="find" type="search" placeholder="Search code or product" aria-label="Search code or product"><button id="add">Add product</button></div>
+<div id="list"></div><p style="color:var(--s)">Gold means the PDF is live for customers. Tap a dashed box to upload a missing one. Changes take about 2 minutes to reach customers.</p></main></div>
+<datalist id="codes"></datalist><datalist id="groups"></datalist>
+<input id="one" type="file" accept="application/pdf,.pdf" hidden>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script>{
+const MAX=25*1048576; // largest PDF, in bytes
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const S={sds_en:'SDS EN',sds_bm:'SDS BM',tds_en:'TDS EN',tds_bm:'TDS BM'};
+let D,Q=[],tm,repo='',token='',branch='main';
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,5000)};
+// ================= GitHub: every save is one commit, so nothing is ever half saved =================
+const SL=Object.keys(S),fail=m=>{throw Error(m)};
+const gh=async(path,method='GET',body)=>{let r;
+ try{r=await fetch('https://api.github.com/repos/'+repo+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body&&JSON.stringify(body)})}catch{fail('No connection to GitHub. Please try again.')}
+ if(r.ok)return r.status===204?null:r.json();
+ const j=await r.json().catch(()=>({})),e=Error(
+  r.status===401?'Your access key is wrong or has expired. Log out, then create a new key.':
+  r.status===429||(r.status===403&&/rate limit/i.test(j.message))?'GitHub is asking us to slow down. Please wait a few minutes and try again.':
+  r.status===403?'Your access key is not allowed to save. Create a new key with "Contents: Read and write".':
+  r.status===404?'GitHub could not find '+repo+' with this key. Check that the key was given access to that repository.':
+  'GitHub reported a problem ('+r.status+'): '+(j.message||'unknown'));
+ e.status=r.status;throw e};
+const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+// The newest saved state, straight from GitHub
+const head=async()=>{const h=(await gh('/git/ref/heads/'+encodeURIComponent(branch))).object.sha,c=await gh('/git/commits/'+h),t=await gh('/git/trees/'+c.tree.sha+'?recursive=1');
+ if(t.truncated)fail('This repository holds too many files.');
+ const F=new Map(t.tree.filter(x=>x.type==='blob').map(x=>[x.path,x.sha]));let d={products:[],email:'',phone:''};
+ if(F.has('products.json'))try{d=JSON.parse(unb64((await gh('/git/blobs/'+F.get('products.json'))).content));if(!Array.isArray(d.products))throw 0}catch(e){if(e.status)throw e;fail('products.json is damaged. Restore an older copy from the file history on GitHub.')}
+ return {h,tree:c.tree.sha,F,d}};
+const blob=async f=>(await gh('/git/blobs','POST',{content:await b64(f),encoding:'base64'})).sha;
+// change(data, put, F) edits the list; put(path, sha or null) adds or removes a file
+const commit=async(message,change)=>{for(let n=0;;n++){const s=await head(),P=new Map;change(s.d,(p,x)=>P.set(p,x),s.F);
+  const tree=[...P].filter(([p,x])=>x||s.F.has(p)).map(([path,sha])=>({path,mode:'100644',type:'blob',sha}));
+  tree.push({path:'products.json',mode:'100644',type:'blob',content:JSON.stringify(s.d,null,1)+'\n'});
+  if(!s.F.has('.nojekyll'))tree.push({path:'.nojekyll',mode:'100644',type:'blob',content:'\n'});
+  const t=await gh('/git/trees','POST',{base_tree:s.tree,tree}),who={name:'Corium data sheets',email:'admin@corium-data-sheets.invalid'};
+  const c=await gh('/git/commits','POST',{message,tree:t.sha,parents:[s.h],author:who,committer:who});
+  try{await gh('/git/refs/heads/'+encodeURIComponent(branch),'PATCH',{sha:c.sha,force:false});return s.d}
+  catch(e){if((e.status!==422&&e.status!==409)||n>=3)throw e}}}; // someone else saved first: redo on top of their version
+const fname=(code,s)=>code.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+s.toUpperCase().replace('_','-')+'.pdf';
+const get=(d,c)=>d.products.find(p=>key(p.code)===key(c));
+const LIVE=' Customers will see it in about 2 minutes.';
+const post=async o=>{const T=k=>String(o[k]??'').trim(),code=T('code');
+ if(o.action==='settings')return commit('Update contact details',d=>{d.email=T('email');d.phone=T('phone')});
+ if(!key(code))fail('Please enter a product code (letters or numbers).');
+ if(o.action==='save'){if(!T('name'))fail('Please enter a product name.');
+  return commit((o.old?'Edit ':'Add ')+code,(d,put,F)=>{const old=o.old&&get(d,o.old),same=get(d,code);
+   if(o.old&&!old)fail('This product no longer exists. Refresh the page.');if(same&&same!==old)fail('A product with this code already exists.');
+   const p=old||{};if(!old)d.products.push(p);
+   Object.assign(p,{code,name:T('name'),pack:T('pack'),group:T('group')||'Other',sds_date:T('sds_date'),tds_date:T('tds_date')});
+   SL.forEach(s=>{const f=fname(code,s);if(p[s]&&p[s]!==f){const h=F.get('files/'+p[s]);if(!h)fail('The PDF for '+S[s]+' is missing on GitHub. Upload it again first.');put('files/'+p[s],null);put('files/'+f,h);p[s]=f}})})}
+ if(o.action==='delete')return commit('Delete '+code,(d,put)=>{const p=get(d,code)||fail('This product no longer exists.');SL.forEach(s=>p[s]&&put('files/'+p[s],null));d.products.splice(d.products.indexOf(p),1)});
+ if(o.action==='remove')return commit('Take offline '+code+' '+S[o.slot],(d,put)=>{const p=get(d,code);if(p?.[o.slot]){put('files/'+p[o.slot],null);delete p[o.slot];delete p[o.slot+'_v']}})};
+const isPdf=async f=>new TextDecoder('latin1').decode(await f.slice(0,1024).arrayBuffer()).includes('%PDF-');
+
+// ---- login
+const box=k=>{try{return window[k]}catch{return null}},KEY='corium-sds-key';
+const forget=()=>{for(const k of['localStorage','sessionStorage'])try{box(k)?.removeItem(KEY)}catch{}};
+const login=async()=>{const r=await gh('');if(!r.permissions?.push)fail('This access key cannot change '+repo+'.');branch=r.default_branch;D=(await head()).d;$('gate').hidden=true;app()};
+(async()=>{const m=/^([\w-]+)\.github\.io$/i.exec(location.hostname),seg=location.pathname.split('/').filter(Boolean);
+ if(m)repo=m[1]+'/'+(seg.length>1?seg[0]:location.hostname);
+ else{try{repo=(await(await fetch('products.json',{cache:'no-store'})).json()).repo||''}catch{}$('gr').hidden=false;$('repo').required=true;$('repo').value=repo}
+ let saved='';for(const k of['sessionStorage','localStorage'])try{saved||=box(k)?.getItem(KEY)||''}catch{}
+ if(saved){token=saved;try{return await login()}catch(e){if(e.status===401)forget();toast(e.message)}}
+ $('gate').hidden=false})();
+$('gate').onsubmit=async e=>{e.preventDefault();token=$('pw').value.trim();if(!$('gr').hidden)repo=$('repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return toast('Enter the repository like yourname/sds');
+ if(!/^[\w-]+$/.test(token))return toast('That does not look like an access key.');
+ $('login').disabled=true;try{await login();$('pw').value='';forget();try{box($('keep').checked?'localStorage':'sessionStorage')?.setItem(KEY,token)}catch{}}catch(x){toast(x.message)}$('login').disabled=false};
+
+const app=()=>{$('app').hidden=false;
+const by=c=>D.products.find(p=>key(p.code)===key(c));
+const draw=()=>{const w=$('find').value.toLowerCase().split(/\s+/).filter(Boolean),P=[...D.products].sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true}));
+ const m=P.filter(p=>w.every(x=>(p.code+' '+p.name+' '+p.group+' '+key(p.code)).toLowerCase().includes(x))),miss=P.filter(p=>!p.sds_en||!p.sds_bm).length;
+ $('stat').textContent=P.length?`${P.length} product${P.length===1?'':'s'}. `+(miss?`${miss} still missing an English or Malay SDS.`:'Every product has its SDS in English and Malay.'):'No products yet. Upload your first PDF to start.';
+ $('list').innerHTML=m.map(p=>`<div class="r"><b>${esc(p.code)}</b><div class="nm">${esc(p.name)||'<span style="color:var(--a)">Add a product name</span>'}<small>${[p.group,p.pack].filter(Boolean).map(esc).join(', ')}</small></div><div class="sl">${Object.keys(S).map(s=>`<button class="${p[s]?'y':''}" data-c="${esc(p.code)}" data-s="${s}" aria-label="${S[s]} for ${esc(p.code)}: ${p[s]?'live':'missing, upload'}">${S[s]}</button>`).join('')}</div><button data-e="${esc(p.code)}">Edit</button></div>`).join('')||`<div id="empty">${P.length?'No matching products.':'Your products will appear here.'}</div>`;
+ $('codes').innerHTML=P.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('');
+ $('groups').innerHTML=[...new Set(['Clearcoat','Hardener','Primer','Thinner','Basecoat','Polish compound',...P.map(p=>p.group)])].map(g=>`<option value="${esc(g)}">`).join('')};
+// ---- reading details from the file name
+const guess=f=>{const n=f.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').replace(/\s*\(\d+\)$/,'').trim(),T=' '+n.toUpperCase().replace(/[^A-Z0-9]+/g,' ')+' ';
+ const type=/ TDS | TECHNICAL /.test(T)?'tds':/ M?SDS | SAFETY /.test(T)?'sds':'',lang=/ (BM|MS|ML|MY|MALAY|BAHASA|MALAYSIA) /.test(T)?'bm':/ (EN|ENG|ENGLISH) /.test(T)?'en':'';
+ const t=T.trim().split(' ');let hit=null;
+ for(let i=0;i<t.length&&!hit;i++)for(let j=Math.min(t.length,i+4);j>i&&!hit;j--)hit=by(t.slice(i,j).join(''));
+ const rest=n.replace(/\b(M?SDS|TDS|EN|ENG|ENGLISH|BM|MS|ML|MY|MALAY|BAHASA|MALAYSIA|SAFETY|TECHNICAL|DATA|SHEETS?)\b/gi,' ').replace(/[-\s]+/g,' ').trim();
+ const c=rest.match(/^([A-Z]{1,4} ?\d+[A-Z]{0,3})\b\s*(.*)$/i);
+ return {f,code:hit?hit.code:c?c[1].toUpperCase():'',name:hit?hit.name:c?c[2]:rest,group:hit?hit.group:'',type,lang,date:'',msg:'',err:false}};
+const addFiles=fs=>{let skip=0;for(const f of fs){if(!/\.pdf$/i.test(f.name)){skip++;continue}const q=guess(f);if(f.size>MAX){q.err=true;q.msg='Too large. The limit is 25 MB'}Q.push(q)}
+ if(skip)toast(skip+' file(s) skipped. Only PDF files can be uploaded.');drawQ();if(Q.length)$('queue').scrollIntoView({behavior:'smooth',block:'start'})};
+const opt=(v,l)=>['',...l].map(x=>`<option value="${x}" ${x===v?'selected':''}>${x?x.toUpperCase():'?'}</option>`).join('');
+const drawQ=()=>{$('queue').hidden=!Q.length;$('qs').innerHTML=Q.map((q,i)=>{const p=by(q.code),r=p&&q.type&&q.lang&&p[q.type+'_'+q.lang];
+ return `<div class="q" data-i="${i}"><div class="f">${esc(q.f.name)}<em class="${q.err?'e':''}">${esc(q.msg||(r?'Replaces the current PDF':q.code&&!p?'New product':''))}</em></div>
+ <label>Code<input data-k="code" list="codes" value="${esc(q.code)}"></label><label>Name<input data-k="name" value="${esc(q.name)}" ${p?'disabled':''}></label><label>Group<input data-k="group" list="groups" value="${esc(q.group)}" ${p?'disabled':''}></label>
+ <label>Type<select data-k="type">${opt(q.type,['sds','tds'])}</select></label><label>Lang<select data-k="lang">${opt(q.lang,['en','bm'])}</select></label><label>Revision date<input data-k="date" type="date" value="${q.date}"></label><button data-x aria-label="Remove ${esc(q.f.name)} from this upload">✕</button></div>`}).join('');
+ $('go').textContent=`Upload ${Q.length} file${Q.length===1?'':'s'}`};
+$('qs').onchange=e=>{const q=Q[e.target.closest('.q').dataset.i],k=e.target.dataset.k;q[k]=e.target.value.trim();q.msg='';q.err=false;if(k==='code'){const p=by(q.code);if(p){q.code=p.code;q.name=p.name;q.group=p.group}}drawQ()};
+$('qs').onclick=e=>{if(e.target.closest('[data-x]')){Q.splice(e.target.closest('.q').dataset.i,1);drawQ()}};
+$('cancel').onclick=()=>{Q=[];drawQ()};
+$('go').onclick=async()=>{const seen={};let n=0,ok=true;
+ Q.forEach(q=>{q.err=false;const id=key(q.code)+q.type+q.lang;q.msg=!key(q.code)?'Enter the product code':!by(q.code)&&!q.name?'Enter the product name':!q.type?'Choose SDS or TDS':!q.lang?'Choose EN or BM':seen[id]?'Same product, type and language as another file here':'';seen[id]=1;if(q.msg){q.err=true;ok=false}});
+ if(!ok){drawQ();return toast('Please fix the files marked in red.')}
+ $('go').disabled=$('cancel').disabled=true;$('qs').inert=true;const todo=Q.length,ready=[];
+ for(const q of [...Q]){$('go').textContent=`Uploading ${++n} of ${todo}…`;
+  try{if(q.f.size>MAX)fail('Too large. The limit is 25 MB');if(!await isPdf(q.f))fail('This is not a PDF file.');q.sha||=await blob(q.f);ready.push(q)}catch(x){q.err=true;q.msg=x.message;if(x.status===401||x.status===403)break}}
+ let done=0;if(ready.length)try{$('go').textContent='Saving…';
+  D=await commit(ready.length===1?`Upload ${ready[0].code} ${S[ready[0].type+'_'+ready[0].lang]}`:`Upload ${ready.length} PDFs`,(d,put)=>{for(const q of ready){let p=get(d,q.code);const s=q.type+'_'+q.lang;
+   if(!p){p={code:q.code.trim(),name:q.name,pack:'',group:q.group||'Other',sds_date:'',tds_date:''};d.products.push(p)}
+   const f=fname(p.code,s);put('files/'+f,q.sha);p[s]=f;p[s+'_v']=Math.floor(Date.now()/1000);if(q.date)p[q.type+'_date']=q.date}});
+  done=ready.length;Q=Q.filter(q=>!ready.includes(q))}catch(x){ready.forEach(q=>{q.err=true;q.msg=x.message})}
+ $('go').disabled=$('cancel').disabled=false;$('qs').inert=false;drawQ();draw();toast(Q.length?`${done} uploaded, ${Q.length} not uploaded. See the notes in red.`:`${done} file${done===1?'':'s'} uploaded.`+LIVE)};
+$('choose').onclick=()=>$('files').click();$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+for(const t of['dragenter','dragover'])addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('on')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('on');if(!$('go').disabled)addFiles(e.dataTransfer.files)});
+addEventListener('beforeunload',e=>{if(Q.length)e.preventDefault()});
+// ---- dialogs
+const dlg=(h,fn)=>{$('dlg').innerHTML=`<form>${h}<p class="err" role="alert"></p></form>`;$('dlg').showModal();const f=$('dlg').firstChild;
+ f.onsubmit=async e=>{e.preventDefault();const bs=[...f.querySelectorAll('button')];bs.forEach(b=>b.disabled=true);f.querySelector('.err').textContent='';try{await fn(Object.fromEntries(new FormData(f)),e.submitter);$('dlg').close();draw()}catch(x){f.querySelector('.err').textContent=x.message}bs.forEach(b=>b.disabled=false)};
+ f.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>$('dlg').close())};
+const no='<button type="button" data-no>Cancel</button>';
+const edit=p=>dlg(`<h2>${p?'Edit '+esc(p.code):'Add product'}</h2><div class="two"><label>Code<input name="code" required maxlength="40" value="${esc(p?.code)}"></label><label>Pack size<input name="pack" maxlength="40" placeholder="5 L" value="${esc(p?.pack)}"></label></div><label>Product name<input name="name" required maxlength="120" value="${esc(p?.name)}"></label><label>Group<input name="group" list="groups" maxlength="60" value="${esc(p?.group)}"></label><div class="two"><label>SDS revision date<input type="date" name="sds_date" value="${esc(p?.sds_date)}"></label><label>TDS revision date<input type="date" name="tds_date" value="${esc(p?.tds_date)}"></label></div><div class="act"><button class="g">Save</button>${no}${p?'<button type="button" id="del" style="margin-left:auto">Delete product</button>':''}</div>`,
+ async v=>{D=await post({...v,action:'save',old:p?.code||''});toast('Saved.'+LIVE)});
+const confirmDel=p=>dlg(`<h2>Delete ${esc(p.code)}?</h2><div>${esc(p.name)} will disappear from the customer page. Older copies stay in the file history on GitHub.</div><div class="act"><button class="g">Delete product</button>${no}</div>`,async()=>{D=await post({action:'delete',code:p.code});toast(p.code+' deleted.')});
+let slot;const pickOne=(p,s)=>{slot=[p,s];$('one').click()};
+$('one').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const [p,s]=slot,[type,lang]=s.split('_');if($('dlg').open)$('dlg').close();addFiles([f]);const q=Q[Q.length-1];if(q?.f===f){Object.assign(q,{code:p.code,name:p.name,group:p.group,type,lang});drawQ()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){const p=by(b.dataset.e);edit(p);$('del').onclick=()=>{$('dlg').close();confirmDel(p)};return}
+ const p=by(b.dataset.c),s=b.dataset.s;if(!p[s])return pickOne(p,s);
+ dlg(`<h2>${esc(p.code)} ${S[s]}</h2><div>${esc(p.name)}</div><div class="act"><a class="b" target="_blank" href="files/${encodeURIComponent(p[s])}?v=${+p[s+'_v']||0}">Open PDF</a><button type="button" id="rep">Replace PDF</button><button>Take offline</button>${no}</div>`,async()=>{D=await post({action:'remove',code:p.code,slot:s});toast('Taken offline. It disappears for customers in about 2 minutes.')});$('rep').onclick=()=>pickOne(p,s)};
+$('add').onclick=()=>edit();$('find').oninput=draw;
+$('set').onclick=()=>{dlg(`<h2>Settings</h2><label>Contact email shown to customers<input name="email" type="email" value="${esc(D.email)}"></label><label>Contact phone shown to customers<input name="phone" value="${esc(D.phone)}"></label><div class="act"><button class="g">Save</button>${no}</div>`,async v=>{D=await post({...v,action:'settings'});toast('Saved.')});};
+$('out').onclick=()=>{forget();Q=[];location.reload()};
+draw()};
+}</script></body></html>
