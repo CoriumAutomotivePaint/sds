@@ -55,7 +55,7 @@ dialog{width:min(760px,calc(100vw - 20px));max-height:92dvh;padding:0;border:1px
 </style></head><body>
 <header><div class="in"><div id="logo"><img src="logo.png" alt="Corium Automotive Paint"></div>
 <div id="pick"><select id="doc" aria-label="Document type"><option value="sds">Safety Data Sheets</option><option value="tds">Technical Data Sheets</option></select></div></div></header>
-<div id="hero"><div class="in"><h1 id="title">Safety Data Sheets</h1><p>Find your product by the code on the tin, then view or download the PDF.</p></div></div>
+<div id="hero"><div class="in"><h1 id="title">Safety Data Sheets</h1><p>Find Corium products by product code, then view or download the PDF.</p></div></div>
 <main class="in">
 <div id="find"><input id="q" type="search" autocomplete="off" aria-label="Search code or product" placeholder="Code or product"><div id="lang" role="group" aria-label="Document language"><button type="button" data-l="en" title="English">EN</button><button type="button" data-l="bm" title="Bahasa Malaysia">BM</button></div></div>
 <div id="chips" role="group" aria-label="Product group"></div>
@@ -102,7 +102,7 @@ const draw=()=>{const m=shown(),gs=[...new Set(have().map(p=>p.group))];
  $('count').textContent=`${m.length} ${what}${m.length===1?'':'s'}`;
  $('all').hidden=!m.length;$('all').textContent=full(m)?'Unselect all':'Select all '+m.length;
  $('rows').innerHTML=gs.map(g=>[g,m.filter(p=>p.group===g)]).filter(x=>x[1].length).map(([g,a])=>`<section><h2>${esc(g)}<span>${a.length}</span><button type="button" data-s="${esc(g)}" aria-label="${full(a)?'Unselect':'Select'} all ${esc(g)}">${full(a)?'Unselect':'Select'}</button></h2>${a.map(p=>{const k=pick(p);return `<div class="r"><label><input type="checkbox" data-c="${p.id}" aria-label="Select ${esc(p.code)}" ${sel.has(p.id)?'checked':''}></label><b>${esc(p.code)}</b><span>${esc(p.name)}${k.other?`<i>${name[k.l]} only</i>`:''}</span><small>${esc(p.pack)}</small><small class="v">${esc(about(p,k.l))}</small><button class="ic" type="button" data-v="${p.id}" aria-label="View ${kind()} for ${esc(p.code)}">${eye}</button></div>`}).join('')}</section>`).join('');
- $('none').hidden=!!m.length;$('none').innerHTML=have().length?'<b>No matching products</b>Check the code on the tin, or choose All.':'<b>No documents here yet</b>Please check back soon.';
+ $('none').hidden=!!m.length;$('none').innerHTML=have().length?'<b>No matching products</b>Check the product code, or choose All.':'<b>No documents here yet</b>Please check back soon.';
  const n=chosen().length;$('tray').hidden=!n;$('n').textContent=n+' selected'};
 const open=(t,h)=>{$('dt').textContent=t;$('body').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
 const dl=(k,t='Download PDF')=>`<a class="go" href="${esc(k.v)}" download>${t}</a>`;
