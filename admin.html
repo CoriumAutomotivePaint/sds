@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'none'">
 <title>Corium admin</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Roboto:wght@400;500;700&display=swap');
@@ -18,7 +18,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--s)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 #drop{margin:18px 0 26px;border:2px dashed var(--a);border-radius:14px;padding:26px 16px;text-align:center;background:var(--p)}#drop.on{background:#2c2616}#drop p{margin:6px auto 14px;color:var(--s);max-width:60ch}#drop b{font:700 20px Montserrat,Arial,sans-serif}
 #queue{border:1px solid var(--a);border-radius:14px;padding:16px;margin-bottom:28px;background:var(--p)}
-.q{display:grid;grid-template-columns:1fr 1.6fr 1.1fr 82px 78px 150px 44px;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--l)}.q .f{grid-column:1/-1;font-size:14px;overflow-wrap:anywhere}.q .f em{font-style:normal;color:var(--a);margin-left:8px}.q .f em.e{color:#ff9c8f}
+.q{display:grid;grid-template-columns:1fr 1.6fr 1.1fr 76px 74px 74px 146px 44px;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--l)}.q .f{grid-column:1/-1;font-size:14px;overflow-wrap:anywhere}.q .f em{font-style:normal;color:var(--a);margin-left:8px}.q .f em.e{color:#ff9c8f}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #tools{display:flex;gap:10px;margin:14px 0}#tools input{flex:1}
 .r{display:grid;grid-template-columns:110px 1fr 420px 72px;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--l);border-top:0;background:var(--p)}.r:first-child{border-top:1px solid var(--l);border-radius:12px 12px 0 0}.r:last-child{border-radius:0 0 12px 12px}.r small{display:block;color:var(--s)}
@@ -36,9 +36,9 @@ dialog{width:min(520px,calc(100vw - 20px));border:1px solid #555;border-radius:1
 <button class="g" id="login">Log in</button><p style="font-size:14px">No key yet, or has it expired? <a style="color:var(--a)" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Corium+data+sheets&expires_in=365&contents=write">Create one on GitHub</a></p></form>
 <div id="app" hidden><header><div class="in"><img src="logo.png" alt="Corium Automotive Paint"><span class="sp"></span><a class="b" href="./" target="_blank">View customer page</a><button id="set">Settings</button><button id="out">Log out</button></div></header>
 <main class="in"><h1>Data sheets</h1><div id="stat"></div>
-<div id="drop"><b>Drop PDF files here</b><p>Upload many at once. Name them like "CX9200 SDS EN.pdf" and the details fill in for you.</p><button class="g" id="choose" type="button">Choose PDF files</button><input id="files" type="file" accept="application/pdf,.pdf" multiple hidden></div>
+<div id="drop"><b>Drop PDF files here</b><p>Upload many at once. The code, name, version and date are read from each PDF for you to check.</p><button class="g" id="choose" type="button">Choose PDF files</button><input id="files" type="file" accept="application/pdf,.pdf" multiple hidden></div>
 <div id="queue" hidden><h2>Check, then upload</h2><div id="qs"></div><div class="act"><button class="g" id="go">Upload all</button><button id="cancel">Cancel</button></div></div>
-<div id="tools"><input id="find" type="search" placeholder="Search code or product" aria-label="Search code or product"><button id="add">Add product</button></div>
+<div id="tools"><input id="find" type="search" placeholder="Search code or product" aria-label="Search code or product"><button id="scan" hidden></button><button id="add">Add product</button></div>
 <div id="list"></div><p style="color:var(--s)">Gold means the PDF is live for customers. Tap a dashed box to upload a missing one. Changes take about 2 minutes to reach customers.</p></main></div>
 <datalist id="codes"></datalist><datalist id="groups"></datalist>
 <input id="one" type="file" accept="application/pdf,.pdf" hidden>
@@ -69,7 +69,7 @@ const head=async()=>{const h=(await gh('/git/ref/heads/'+encodeURIComponent(bran
  if(t.truncated)fail('This repository holds too many files.');
  const F=new Map(t.tree.filter(x=>x.type==='blob').map(x=>[x.path,x.sha]));let d={products:[],email:'',phone:''};
  if(F.has('products.json'))try{d=JSON.parse(unb64((await gh('/git/blobs/'+F.get('products.json'))).content));if(!Array.isArray(d.products))throw 0}catch(e){if(e.status)throw e;fail('products.json is damaged. Restore an older copy from the file history on GitHub.')}
- return {h,tree:c.tree.sha,F,d}};
+ return {h,tree:c.tree.sha,F,d:upgrade(d)}};
 const blob=async f=>(await gh('/git/blobs','POST',{content:await b64(f),encoding:'base64'})).sha;
 // change(data, put, F) edits the list; put(path, sha or null) adds or removes a file
 const commit=async(message,change)=>{for(let n=0;;n++){const s=await head(),P=new Map;change(s.d,(p,x)=>P.set(p,x),s.F);
@@ -80,6 +80,36 @@ const commit=async(message,change)=>{for(let n=0;;n++){const s=await head(),P=ne
   const c=await gh('/git/commits','POST',{message,tree:t.sha,parents:[s.h],author:who,committer:who});
   try{await gh('/git/refs/heads/'+encodeURIComponent(branch),'PATCH',{sha:c.sha,force:false});return s.d}
   catch(e){if((e.status!==422&&e.status!==409)||n>=3)throw e}}}; // someone else saved first: redo on top of their version
+// ================= Reading the details printed inside a PDF =================
+const MON={jan:1,feb:2,mar:3,mac:3,apr:4,may:5,mei:5,jun:6,jul:7,aug:8,ogo:8,sep:9,oct:10,okt:10,nov:11,dec:12,dis:12};
+const iso=(y,m,d)=>{y=+y;m=+m;d=+d;const x=new Date(y,m-1,d);return y>1989&&y<2100&&x.getMonth()===m-1&&x.getDate()===d?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:''};
+// Accepts 03 December 2025, 03-Dis-2025, December 3, 2025, 03/12/2025 (day first) and 2025-12-03
+const readDate=s=>{let m;
+ if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/.exec(s))return iso(m[1],m[2],m[3]);
+ if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})\b/.exec(s))return iso(m[3],m[2],m[1]);
+ if(m=/^(\d{1,2})(?:st|nd|rd|th)?[-\s.\/]*([a-z]{3})[a-z]*[-\s.,\/]*(\d{4})\b/i.exec(s))return iso(m[3],MON[m[2].toLowerCase()],m[1]);
+ if(m=/^([a-z]{3})[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i.exec(s))return iso(m[3],MON[m[1].toLowerCase()],m[2]);return ''};
+const dateAfter=(t,re)=>{for(const m of t.matchAll(re)){const d=readDate(t.slice(m.index+m[0].length,m.index+m[0].length+40).replace(/^[\s:.\-]+/,''));if(d)return d}return ''};
+const ISSUE=/\b(?:date of issue|issue date|issued on|tarikh (?:di)?(?:keluaran|keluarkan|dikeluarkan|pengeluaran|terbitan|diterbitkan|isu))\b/gi,REVISED=/\b(?:revision date|date of revision|revised on|tarikh (?:semakan|disemak|pindaan))\b/gi;
+const details=t=>{const x={},head=t.slice(0,1500),at=re=>{const i=head.search(re);return i<0?1e9:i},one=re=>(re.exec(t)?.[1]||'').trim();
+ const s=at(/safety data sheet|(?:helaian|risalah) data keselamatan/i),d=at(/technical data sheet|product data sheet|(?:helaian|risalah) data teknikal/i);x.type=s<d?'sds':d<s?'tds':'';
+ const n=re=>(t.match(re)||[]).length,en=n(/\b(?:the|and|with|for|not|from)\b/gi),bm=n(/\b(?:dan|yang|dengan|untuk|tidak|daripada|atau)\b/gi);x.lang=en+bm<8?'':en>bm*2?'en':bm>en*2?'bm':'';
+ x.date=dateAfter(t,ISSUE);x.revised=dateAfter(t,REVISED);x.date||=x.revised;
+ x.ver=one(/\b(?:version|versi)\s*(?:no\.?|number|nombor)?\s*[:.]?\s*(\d{1,3}(?:\.\d{1,3})*)\b/i);
+ x.name=one(/^\s*(?:product name|nama produk)\s*:?[ \t]*(\S.*)$/im).slice(0,120);x.code=one(/^\s*(?:product code|kod produk)\s*:?[ \t]*(\S.*)$/im).slice(0,40);if(!key(x.code))x.code='';return x};
+let lib;const pdfText=async buf=>{lib||=import('./pdf.js').then(m=>{m.GlobalWorkerOptions.workerSrc='./pdf.worker.js';return m});
+ let L;try{L=await lib}catch{lib=null;fail('The PDF reader did not load')}
+ const task=L.getDocument({data:buf,isEvalSupported:false,disableFontFace:true}),doc=await task.promise;let out='';
+ try{for(let i=1;i<=Math.min(doc.numPages,30);i++){const c=await(await doc.getPage(i)).getTextContent(),rows=[];
+  // put the words back into printed lines
+  for(const w of c.items){if(!w.str?.trim())continue;const px=w.transform[4],py=w.transform[5];let row=rows.find(o=>Math.abs(o.y-py)<3);if(!row)rows.push(row={y:py,w:[]});row.w.push({x:px,e:px+w.width,s:w.str})}
+  out+=rows.sort((a,b)=>b.y-a.y).map(o=>{let e=null,l='';for(const w of o.w.sort((a,b)=>a.x-b.x)){l+=(e!==null&&w.x-e>1?' ':'')+w.s;e=w.e}return l}).join('\n')+'\n'}}finally{task.destroy()}
+ return out.replace(/[\u200b-\u200f\ufeff]/g,'').replace(/[\u00a0\t ]+/g,' ')};
+const readPdf=async b=>{const t=await pdfText(new Uint8Array(await b.arrayBuffer()));if(t.trim().length<40)fail('This PDF is a scan, so its text cannot be read');return details(t)};
+const nice=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(m[1],m[2]-1,m[3]).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}):''};
+const about=(v,d)=>[v&&'Version '+v,nice(d)].filter(Boolean).join(', ');
+// Each PDF has its own version and date. Older saves had one date per type: move it to the PDFs.
+const upgrade=d=>{for(const p of d.products)for(const k of['sds','tds']){if(p[k+'_date'])for(const l of['en','bm']){const s=k+'_'+l;if(p[s])p[s+'_date']??=p[k+'_date']}delete p[k+'_date']}return d};
 const fname=(code,s)=>code.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+s.toUpperCase().replace('_','-')+'.pdf';
 const get=(d,c)=>d.products.find(p=>key(p.code)===key(c));
 const LIVE=' Customers will see it in about 2 minutes.';
@@ -90,10 +120,11 @@ const post=async o=>{const T=k=>String(o[k]??'').trim(),code=T('code');
   return commit((o.old?'Edit ':'Add ')+code,(d,put,F)=>{const old=o.old&&get(d,o.old),same=get(d,code);
    if(o.old&&!old)fail('This product no longer exists. Refresh the page.');if(same&&same!==old)fail('A product with this code already exists.');
    const p=old||{};if(!old)d.products.push(p);
-   Object.assign(p,{code,name:T('name'),pack:T('pack'),group:T('group')||'Other',sds_date:T('sds_date'),tds_date:T('tds_date')});
+   Object.assign(p,{code,name:T('name'),pack:T('pack'),group:T('group')||'Other'});
+   SL.forEach(s=>{if(p[s]&&s+'_date' in o){p[s+'_date']=T(s+'_date');p[s+'_ver']=T(s+'_ver')}});
    SL.forEach(s=>{const f=fname(code,s);if(p[s]&&p[s]!==f){const h=F.get('files/'+p[s]);if(!h)fail('The PDF for '+S[s]+' is missing on GitHub. Upload it again first.');put('files/'+p[s],null);put('files/'+f,h);p[s]=f}})})}
  if(o.action==='delete')return commit('Delete '+code,(d,put)=>{const p=get(d,code)||fail('This product no longer exists.');SL.forEach(s=>p[s]&&put('files/'+p[s],null));d.products.splice(d.products.indexOf(p),1)});
- if(o.action==='remove')return commit('Take offline '+code+' '+S[o.slot],(d,put)=>{const p=get(d,code);if(p?.[o.slot]){put('files/'+p[o.slot],null);delete p[o.slot];delete p[o.slot+'_v']}})};
+ if(o.action==='remove')return commit('Take offline '+code+' '+S[o.slot],(d,put)=>{const p=get(d,code);if(p?.[o.slot]){put('files/'+p[o.slot],null);delete p[o.slot];for(const k of['_v','_date','_ver'])delete p[o.slot+k]}})};
 const isPdf=async f=>new TextDecoder('latin1').decode(await f.slice(0,1024).arrayBuffer()).includes('%PDF-');
 
 // ---- login
@@ -113,10 +144,19 @@ $('gate').onsubmit=async e=>{e.preventDefault();token=$('pw').value.trim();if(!$
 
 const app=()=>{$('app').hidden=false;
 const by=c=>D.products.find(p=>key(p.code)===key(c));
+// PDFs that are online but have no version saved yet
+const unread=()=>D.products.flatMap(p=>SL.filter(s=>p[s]&&p[s+'_ver']===undefined).map(s=>[p.code,s]));
+const scan=async()=>{const b=$('scan'),L=unread(),got=[],bad=[];b.disabled=true;
+ try{const {F,d}=await head();for(const [c,s] of L){b.textContent=`Reading ${got.length+bad.length+1} of ${L.length}…`;const p=get(d,c);if(!p?.[s])continue;
+   try{const j=await gh('/git/blobs/'+F.get('files/'+p[s])),x=await readPdf(new Blob([Uint8Array.from(atob(j.content.replace(/\s/g,'')),z=>z.charCodeAt(0))]));got.push({c,s,file:p[s],x,was:p[s+'_date']||'',name:p.name})}catch(e){if(e.status===401||e.status===403)throw e;bad.push(c+' '+S[s])}}
+  dlg(`<h2>Details found in your PDFs</h2><div style="max-height:50vh;overflow:auto">${got.map(g=>`<p style="margin:0 0 10px"><b>${esc(g.c)}</b> ${S[g.s]}: ${esc(about(g.x.ver,g.x.date))||'nothing found'}${g.was&&g.x.date&&g.was!==g.x.date?`<br><span style="color:var(--a)">Corrects the date you typed: ${nice(g.was)}</span>`:''}${!g.name&&g.x.name?`<br><span style="color:var(--a)">Adds the name: ${esc(g.x.name)}</span>`:''}${g.x.code&&key(g.x.code)!==key(g.c)?`<br><span style="color:#ff9c8f">Check: this PDF says product code ${esc(g.x.code)}</span>`:''}</p>`).join('')}${bad.length?`<p style="color:#ff9c8f">Could not read: ${esc(bad.join(', '))}. Use Edit to type these.</p>`:''}</div><div class="act">${got.length?'<button class="g">Save these details</button>':''}${no}</div>`,
+   async()=>{D=await commit('Read versions and dates from PDFs',d=>{for(const g of got){const p=get(d,g.c);if(p?.[g.s]!==g.file)continue;p[g.s+'_ver']=g.x.ver;if(g.x.date)p[g.s+'_date']=g.x.date;if(!p.name&&g.x.name)p.name=g.x.name}});toast('Saved.'+LIVE)});
+ }catch(e){toast(e.message)}b.disabled=false;draw()};
 const draw=()=>{const w=$('find').value.toLowerCase().split(/\s+/).filter(Boolean),P=[...D.products].sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true}));
  const m=P.filter(p=>w.every(x=>(p.code+' '+p.name+' '+p.group+' '+key(p.code)).toLowerCase().includes(x))),miss=P.filter(p=>!p.sds_en||!p.sds_bm).length;
  $('stat').textContent=P.length?`${P.length} product${P.length===1?'':'s'}. `+(miss?`${miss} still missing an English or Malay SDS.`:'Every product has its SDS in English and Malay.'):'No products yet. Upload your first PDF to start.';
  $('list').innerHTML=m.map(p=>`<div class="r"><b>${esc(p.code)}</b><div class="nm">${esc(p.name)||'<span style="color:var(--a)">Add a product name</span>'}<small>${[p.group,p.pack].filter(Boolean).map(esc).join(', ')}</small></div><div class="sl">${Object.keys(S).map(s=>`<button class="${p[s]?'y':''}" data-c="${esc(p.code)}" data-s="${s}" aria-label="${S[s]} for ${esc(p.code)}: ${p[s]?'live':'missing, upload'}">${S[s]}</button>`).join('')}</div><button data-e="${esc(p.code)}">Edit</button></div>`).join('')||`<div id="empty">${P.length?'No matching products.':'Your products will appear here.'}</div>`;
+ const todo=unread().length;$('scan').hidden=!todo;$('scan').textContent=`Read ${todo} PDF${todo===1?'':'s'}`;
  $('codes').innerHTML=P.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('');
  $('groups').innerHTML=[...new Set(['Clearcoat','Hardener','Primer','Thinner','Basecoat','Polish compound',...P.map(p=>p.group)])].map(g=>`<option value="${esc(g)}">`).join('')};
 // ---- reading details from the file name
@@ -126,16 +166,29 @@ const guess=f=>{const n=f.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').replac
  for(let i=0;i<t.length&&!hit;i++)for(let j=Math.min(t.length,i+4);j>i&&!hit;j--)hit=by(t.slice(i,j).join(''));
  const rest=n.replace(/\b(M?SDS|TDS|EN|ENG|ENGLISH|BM|MS|ML|MY|MALAY|BAHASA|MALAYSIA|SAFETY|TECHNICAL|DATA|SHEETS?)\b/gi,' ').replace(/[-\s]+/g,' ').trim();
  const c=rest.match(/^([A-Z]{1,4} ?\d+[A-Z]{0,3})\b\s*(.*)$/i);
- return {f,code:hit?hit.code:c?c[1].toUpperCase():'',name:hit?hit.name:c?c[2]:rest,group:hit?hit.group:'',type,lang,date:'',msg:'',err:false}};
-const addFiles=fs=>{let skip=0;for(const f of fs){if(!/\.pdf$/i.test(f.name)){skip++;continue}const q=guess(f);if(f.size>MAX){q.err=true;q.msg='Too large. The limit is 25 MB'}Q.push(q)}
- if(skip)toast(skip+' file(s) skipped. Only PDF files can be uploaded.');drawQ();if(Q.length)$('queue').scrollIntoView({behavior:'smooth',block:'start'})};
+ return {f,code:hit?hit.code:c?c[1].toUpperCase():'',name:hit?hit.name:c?c[2]:rest,group:hit?hit.group:'',type,lang,date:'',ver:'',note:'',msg:'',err:false}};
+// Fill the boxes from the PDF itself, and say so when the file name disagrees
+const fill=(q,x)=>{const n=[];q.date=x.date;q.ver=x.ver;
+ if(x.code){if(!key(q.code)){q.code=x.code}else if(key(x.code)!==key(q.code))n.push(`Check: the PDF says product code ${x.code}`)}
+ const p=by(q.code);if(p){q.code=p.code;q.name=p.name||x.name;q.group=p.group}else q.name=x.name||q.name;
+ for(const [k,w] of [['type','type'],['lang','language']])if(x[k]){if(!q[k])q[k]=x[k];else if(q[k]!==x[k])n.push(`Check: the PDF looks like ${w} ${x[k].toUpperCase()}`)}
+ if(!x.date)n.push('No date found in the PDF');else if(x.revised&&x.revised!==x.date)n.push('The PDF also shows revision date '+nice(x.revised));
+ if(!x.ver)n.push('No version found in the PDF');q.note=n.join('. ')};
+const addFiles=async(fs,fixed)=>{document.activeElement?.blur();let skip=0;const add=[];
+ for(const f of fs){if(!/\.pdf$/i.test(f.name)){skip++;continue}const q=Object.assign(guess(f),fixed);if(f.size>MAX){q.err=true;q.msg='Too large. The limit is 25 MB'}else{q.msg='Reading the PDF…';add.push(q)}Q.push(q)}
+ if(skip)toast(skip+' file(s) skipped. Only PDF files can be uploaded.');drawQ();if(!Q.length)return;$('queue').scrollIntoView({behavior:'smooth',block:'start'});
+ $('qs').inert=$('go').disabled=$('cancel').disabled=true;
+ for(const q of add){try{if(!await isPdf(q.f)){q.err=true;q.msg='This is not a PDF file.'}else{fill(q,await readPdf(q.f));q.msg=''}}catch(e){console.error(e);q.msg='';q.note=(e.message.length<60?e.message:'Could not read this PDF')+'. Please fill in the boxes yourself'}drawQ()}
+ $('qs').inert=$('go').disabled=$('cancel').disabled=false};
 const opt=(v,l)=>['',...l].map(x=>`<option value="${x}" ${x===v?'selected':''}>${x?x.toUpperCase():'?'}</option>`).join('');
 const drawQ=()=>{$('queue').hidden=!Q.length;$('qs').innerHTML=Q.map((q,i)=>{const p=by(q.code),r=p&&q.type&&q.lang&&p[q.type+'_'+q.lang];
- return `<div class="q" data-i="${i}"><div class="f">${esc(q.f.name)}<em class="${q.err?'e':''}">${esc(q.msg||(r?'Replaces the current PDF':q.code&&!p?'New product':''))}</em></div>
- <label>Code<input data-k="code" list="codes" value="${esc(q.code)}"></label><label>Name<input data-k="name" value="${esc(q.name)}" ${p?'disabled':''}></label><label>Group<input data-k="group" list="groups" value="${esc(q.group)}" ${p?'disabled':''}></label>
- <label>Type<select data-k="type">${opt(q.type,['sds','tds'])}</select></label><label>Lang<select data-k="lang">${opt(q.lang,['en','bm'])}</select></label><label>Revision date<input data-k="date" type="date" value="${q.date}"></label><button data-x aria-label="Remove ${esc(q.f.name)} from this upload">✕</button></div>`}).join('');
+ return `<div class="q" data-i="${i}"><div class="f">${esc(q.f.name)}<em class="${q.err?'e':''}">${esc(q.msg||[r?'Replaces the current PDF'+(about(p[q.type+'_'+q.lang+'_ver'],p[q.type+'_'+q.lang+'_date'])?' ('+about(p[q.type+'_'+q.lang+'_ver'],p[q.type+'_'+q.lang+'_date'])+')':''):q.code&&!p?'New product':'',q.note].filter(Boolean).join('. '))}</em></div>
+ <label>Code<input data-k="code" list="codes" value="${esc(q.code)}"></label><label>Name<input data-k="name" value="${esc(q.name)}"></label><label>Group<input data-k="group" list="groups" value="${esc(q.group)}"></label>
+ <label>Type<select data-k="type">${opt(q.type,['sds','tds'])}</select></label><label>Lang<select data-k="lang">${opt(q.lang,['en','bm'])}</select></label><label>Version<input data-k="ver" maxlength="20" value="${esc(q.ver)}"></label><label>Date of issue<input data-k="date" type="date" value="${q.date}"></label><button data-x aria-label="Remove ${esc(q.f.name)} from this upload">✕</button></div>`}).join('');
  $('go').textContent=`Upload ${Q.length} file${Q.length===1?'':'s'}`};
-$('qs').onchange=e=>{const q=Q[e.target.closest('.q').dataset.i],k=e.target.dataset.k;q[k]=e.target.value.trim();q.msg='';q.err=false;if(k==='code'){const p=by(q.code);if(p){q.code=p.code;q.name=p.name;q.group=p.group}}drawQ()};
+$('qs').onchange=e=>{const q=Q[e.target.closest('.q').dataset.i],k=e.target.dataset.k;q[k]=e.target.value.trim();q.msg='';q.err=false;if(k==='code'){const p=by(q.code);if(p){q.code=p.code;q.name=p.name||q.name;q.group=p.group||q.group}}
+ // the same product can have several files here: keep its name and group the same on each
+ if(k==='name'||k==='group')Q.forEach(o=>{if(key(o.code)&&key(o.code)===key(q.code))o[k]=q[k]});drawQ()};
 $('qs').onclick=e=>{if(e.target.closest('[data-x]')){Q.splice(e.target.closest('.q').dataset.i,1);drawQ()}};
 $('cancel').onclick=()=>{Q=[];drawQ()};
 $('go').onclick=async()=>{const seen={};let n=0,ok=true;
@@ -146,29 +199,30 @@ $('go').onclick=async()=>{const seen={};let n=0,ok=true;
   try{if(q.f.size>MAX)fail('Too large. The limit is 25 MB');if(!await isPdf(q.f))fail('This is not a PDF file.');q.sha||=await blob(q.f);ready.push(q)}catch(x){q.err=true;q.msg=x.message;if(x.status===401||x.status===403)break}}
  let done=0;if(ready.length)try{$('go').textContent='Saving…';
   D=await commit(ready.length===1?`Upload ${ready[0].code} ${S[ready[0].type+'_'+ready[0].lang]}`:`Upload ${ready.length} PDFs`,(d,put)=>{for(const q of ready){let p=get(d,q.code);const s=q.type+'_'+q.lang;
-   if(!p){p={code:q.code.trim(),name:q.name,pack:'',group:q.group||'Other',sds_date:'',tds_date:''};d.products.push(p)}
-   const f=fname(p.code,s);put('files/'+f,q.sha);p[s]=f;p[s+'_v']=Math.floor(Date.now()/1000);if(q.date)p[q.type+'_date']=q.date}});
+   if(!p){p={code:q.code.trim(),name:q.name,pack:'',group:q.group||'Other'};d.products.push(p)}
+   if(q.name)p.name=q.name;if(q.group)p.group=q.group;
+   const f=fname(p.code,s);put('files/'+f,q.sha);p[s]=f;p[s+'_v']=Math.floor(Date.now()/1000);p[s+'_date']=q.date;p[s+'_ver']=q.ver}});
   done=ready.length;Q=Q.filter(q=>!ready.includes(q))}catch(x){ready.forEach(q=>{q.err=true;q.msg=x.message})}
  $('go').disabled=$('cancel').disabled=false;$('qs').inert=false;drawQ();draw();toast(Q.length?`${done} uploaded, ${Q.length} not uploaded. See the notes in red.`:`${done} file${done===1?'':'s'} uploaded.`+LIVE)};
 $('choose').onclick=()=>$('files').click();$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 for(const t of['dragenter','dragover'])addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('on')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('on')});
-addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('on');if(!$('go').disabled)addFiles(e.dataTransfer.files)});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('on');if(!$('go').disabled&&!$('dlg').open)addFiles(e.dataTransfer.files)});
 addEventListener('beforeunload',e=>{if(Q.length)e.preventDefault()});
 // ---- dialogs
 const dlg=(h,fn)=>{$('dlg').innerHTML=`<form>${h}<p class="err" role="alert"></p></form>`;$('dlg').showModal();const f=$('dlg').firstChild;
  f.onsubmit=async e=>{e.preventDefault();const bs=[...f.querySelectorAll('button')];bs.forEach(b=>b.disabled=true);f.querySelector('.err').textContent='';try{await fn(Object.fromEntries(new FormData(f)),e.submitter);$('dlg').close();draw()}catch(x){f.querySelector('.err').textContent=x.message}bs.forEach(b=>b.disabled=false)};
  f.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>$('dlg').close())};
 const no='<button type="button" data-no>Cancel</button>';
-const edit=p=>dlg(`<h2>${p?'Edit '+esc(p.code):'Add product'}</h2><div class="two"><label>Code<input name="code" required maxlength="40" value="${esc(p?.code)}"></label><label>Pack size<input name="pack" maxlength="40" placeholder="5 L" value="${esc(p?.pack)}"></label></div><label>Product name<input name="name" required maxlength="120" value="${esc(p?.name)}"></label><label>Group<input name="group" list="groups" maxlength="60" value="${esc(p?.group)}"></label><div class="two"><label>SDS revision date<input type="date" name="sds_date" value="${esc(p?.sds_date)}"></label><label>TDS revision date<input type="date" name="tds_date" value="${esc(p?.tds_date)}"></label></div><div class="act"><button class="g">Save</button>${no}${p?'<button type="button" id="del" style="margin-left:auto">Delete product</button>':''}</div>`,
+const edit=p=>dlg(`<h2>${p?'Edit '+esc(p.code):'Add product'}</h2><div class="two"><label>Code<input name="code" required maxlength="40" value="${esc(p?.code)}"></label><label>Pack size<input name="pack" maxlength="40" placeholder="5 L" value="${esc(p?.pack)}"></label></div><label>Product name<input name="name" required maxlength="120" value="${esc(p?.name)}"></label><label>Group<input name="group" list="groups" maxlength="60" value="${esc(p?.group)}"></label>${SL.filter(s=>p?.[s]).map(s=>`<div class="two"><label>${S[s]} version<input name="${s}_ver" maxlength="20" value="${esc(p[s+'_ver'])}"></label><label>${S[s]} date<input type="date" name="${s}_date" value="${esc(p[s+'_date'])}"></label></div>`).join('')}<div class="act"><button class="g">Save</button>${no}${p?'<button type="button" id="del" style="margin-left:auto">Delete product</button>':''}</div>`,
  async v=>{D=await post({...v,action:'save',old:p?.code||''});toast('Saved.'+LIVE)});
 const confirmDel=p=>dlg(`<h2>Delete ${esc(p.code)}?</h2><div>${esc(p.name)} will disappear from the customer page. Older copies stay in the file history on GitHub.</div><div class="act"><button class="g">Delete product</button>${no}</div>`,async()=>{D=await post({action:'delete',code:p.code});toast(p.code+' deleted.')});
 let slot;const pickOne=(p,s)=>{slot=[p,s];$('one').click()};
-$('one').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const [p,s]=slot,[type,lang]=s.split('_');if($('dlg').open)$('dlg').close();addFiles([f]);const q=Q[Q.length-1];if(q?.f===f){Object.assign(q,{code:p.code,name:p.name,group:p.group,type,lang});drawQ()}};
+$('one').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const [p,s]=slot,[type,lang]=s.split('_');if($('dlg').open)$('dlg').close();addFiles([f],{code:p.code,name:p.name,group:p.group,type,lang})};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){const p=by(b.dataset.e);edit(p);$('del').onclick=()=>{$('dlg').close();confirmDel(p)};return}
  const p=by(b.dataset.c),s=b.dataset.s;if(!p[s])return pickOne(p,s);
- dlg(`<h2>${esc(p.code)} ${S[s]}</h2><div>${esc(p.name)}</div><div class="act"><a class="b" target="_blank" href="files/${encodeURIComponent(p[s])}?v=${+p[s+'_v']||0}">Open PDF</a><button type="button" id="rep">Replace PDF</button><button>Take offline</button>${no}</div>`,async()=>{D=await post({action:'remove',code:p.code,slot:s});toast('Taken offline. It disappears for customers in about 2 minutes.')});$('rep').onclick=()=>pickOne(p,s)};
-$('add').onclick=()=>edit();$('find').oninput=draw;
+ dlg(`<h2>${esc(p.code)} ${S[s]}</h2><div>${esc(p.name)}<br>${esc(about(p[s+'_ver'],p[s+'_date']))||'No version or date yet'}</div><div class="act"><a class="b" target="_blank" href="files/${encodeURIComponent(p[s])}?v=${+p[s+'_v']||0}">Open PDF</a><button type="button" id="rep">Replace PDF</button><button>Take offline</button>${no}</div>`,async()=>{D=await post({action:'remove',code:p.code,slot:s});toast('Taken offline. It disappears for customers in about 2 minutes.')});$('rep').onclick=()=>pickOne(p,s)};
+$('add').onclick=()=>edit();$('scan').onclick=scan;$('find').oninput=draw;
 $('set').onclick=()=>{dlg(`<h2>Settings</h2><label>Contact email shown to customers<input name="email" type="email" value="${esc(D.email)}"></label><label>Contact phone shown to customers<input name="phone" value="${esc(D.phone)}"></label><div class="act"><button class="g">Save</button>${no}</div>`,async v=>{D=await post({...v,action:'settings'});toast('Saved.')});};
 $('out').onclick=()=>{forget();Q=[];location.reload()};
 draw()};

@@ -33,7 +33,7 @@ h1::after{content:'';display:block;width:64px;height:4px;background:var(--a);mar
 section{border:1px solid var(--l);border-radius:14px;overflow:hidden;margin-bottom:16px}
 h2{display:flex;align-items:center;gap:12px;margin:0;padding:7px 12px 7px 16px;background:var(--h);color:#0a0a0a;font-size:17px}h2 span{margin-left:auto;font-weight:400;font-size:15px}
 h2 button{min-height:44px;padding:0 14px;border:1px solid #0a0a0a;border-radius:10px;background:none;font-weight:700;font-size:15px}
-.r{display:grid;grid-template-columns:44px 88px 1fr 64px 104px 48px;align-items:center;gap:8px;padding:8px 12px 8px 6px;background:var(--p)}
+.r{display:grid;grid-template-columns:44px 88px 1fr 56px 230px 48px;align-items:center;gap:8px;padding:8px 12px 8px 6px;background:var(--p)}
 .r:nth-of-type(even){background:var(--p2)}.r:has(:checked){background:#2c2616}
 .r label{display:grid;place-items:center;height:48px}
 .r input{width:26px;height:26px;margin:0;accent-color:var(--a)}
@@ -51,7 +51,7 @@ dialog{width:min(760px,calc(100vw - 20px));max-height:92dvh;padding:0;border:1px
 #list{max-height:56dvh;overflow:auto}
 .act{display:flex;flex-wrap:wrap;gap:10px;padding:14px}.act>*{flex:1 1 150px}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-width:640px){#hero{box-shadow:inset 0 0 0 999px #0006}#hero p{max-width:17em}.r{grid-template-columns:44px 74px 1fr 48px;gap:6px}.r small{display:none}header .in{gap:10px}#logo{padding-right:10px}#logo img{height:34px}#doc{font-size:16px;padding-left:10px;padding-right:32px;width:100%}}
+@media(max-width:640px){#hero{box-shadow:inset 0 0 0 999px #0006}#hero p{max-width:17em}.r{grid-template-columns:44px 74px 1fr 48px;gap:6px}.r small{display:none}.r small.v{display:block;grid-column:3;grid-row:2;font-size:13px}.r small.v:empty{display:none}.r label,.r .ic{grid-row:1/3}.r .ic{grid-column:4}.r b{grid-row:1/3}.r:has(.v:empty) :is(label,.ic,b){grid-row:1}header .in{gap:10px}#logo{padding-right:10px}#logo img{height:34px}#doc{font-size:16px;padding-left:10px;padding-right:32px;width:100%}}
 </style></head><body>
 <header><div class="in"><div id="logo"><img src="logo.png" alt="Corium Automotive Paint"></div>
 <div id="pick"><select id="doc" aria-label="Document type"><option value="sds">Safety Data Sheets</option><option value="tds">Technical Data Sheets</option></select></div></div></header>
@@ -69,7 +69,7 @@ dialog{width:min(760px,calc(100vw - 20px));max-height:92dvh;padding:0;border:1px
 // Products and contact details are managed in admin.html
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const url=s=>new URL(s,location.href).href;
-const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(m[1],m[2]-1,m[3]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''};
+const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(m[1],m[2]-1,m[3]).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}):''};
 const SLOTS=['sds_en','sds_bm','tds_en','tds_bm'];
 // Packs the chosen PDFs into one ZIP inside the customer's browser
 const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
@@ -86,6 +86,8 @@ const eye='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="c
 let all=[],doc='sds',lang='en',group='';const sel=new Set();
 const raw=(p,l)=>p[doc+'_'+l]||'';
 // chosen language, or the other one when only that exists
+// what is printed in the PDF footer: version and date of issue
+const about=(p,l)=>{const s=doc+'_'+l,v=p[s+'_ver'];return [v&&'Version '+v,day(p[s+'_date']??p[doc+'_date'])].filter(Boolean).join(', ')};
 const pick=p=>{const o=lang==='en'?'bm':'en',l=raw(p,lang)?lang:raw(p,o)?o:'';return l&&{l,v:raw(p,l),other:l!==lang}};
 const name={en:'English',bm:'Bahasa Malaysia'},kind=()=>doc.toUpperCase();
 const have=()=>all.filter(pick),chosen=()=>have().filter(p=>sel.has(p.id));
@@ -99,14 +101,14 @@ const draw=()=>{const m=shown(),gs=[...new Set(have().map(p=>p.group))];
  const what=doc==='sds'?'safety data sheet':'technical data sheet';
  $('count').textContent=`${m.length} ${what}${m.length===1?'':'s'}`;
  $('all').hidden=!m.length;$('all').textContent=full(m)?'Unselect all':'Select all '+m.length;
- $('rows').innerHTML=gs.map(g=>[g,m.filter(p=>p.group===g)]).filter(x=>x[1].length).map(([g,a])=>`<section><h2>${esc(g)}<span>${a.length}</span><button type="button" data-s="${esc(g)}" aria-label="${full(a)?'Unselect':'Select'} all ${esc(g)}">${full(a)?'Unselect':'Select'}</button></h2>${a.map(p=>{const k=pick(p);return `<div class="r"><label><input type="checkbox" data-c="${p.id}" aria-label="Select ${esc(p.code)}" ${sel.has(p.id)?'checked':''}></label><b>${esc(p.code)}</b><span>${esc(p.name)}${k.other?`<i>${name[k.l]} only</i>`:''}</span><small>${esc(p.pack)}</small><small>${day(p[doc+'_date'])}</small><button class="ic" type="button" data-v="${p.id}" aria-label="View ${kind()} for ${esc(p.code)}">${eye}</button></div>`}).join('')}</section>`).join('');
+ $('rows').innerHTML=gs.map(g=>[g,m.filter(p=>p.group===g)]).filter(x=>x[1].length).map(([g,a])=>`<section><h2>${esc(g)}<span>${a.length}</span><button type="button" data-s="${esc(g)}" aria-label="${full(a)?'Unselect':'Select'} all ${esc(g)}">${full(a)?'Unselect':'Select'}</button></h2>${a.map(p=>{const k=pick(p);return `<div class="r"><label><input type="checkbox" data-c="${p.id}" aria-label="Select ${esc(p.code)}" ${sel.has(p.id)?'checked':''}></label><b>${esc(p.code)}</b><span>${esc(p.name)}${k.other?`<i>${name[k.l]} only</i>`:''}</span><small>${esc(p.pack)}</small><small class="v">${esc(about(p,k.l))}</small><button class="ic" type="button" data-v="${p.id}" aria-label="View ${kind()} for ${esc(p.code)}">${eye}</button></div>`}).join('')}</section>`).join('');
  $('none').hidden=!!m.length;$('none').innerHTML=have().length?'<b>No matching products</b>Check the code on the tin, or choose All.':'<b>No documents here yet</b>Please check back soon.';
  const n=chosen().length;$('tray').hidden=!n;$('n').textContent=n+' selected'};
 const open=(t,h)=>{$('dt').textContent=t;$('body').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
 const dl=(k,t='Download PDF')=>`<a class="go" href="${esc(k.v)}" download>${t}</a>`;
 // Phones open the PDF in their own viewer; computers show it on the page
 const view=p=>{const k=pick(p);if(matchMedia('(pointer:coarse)').matches)return window.open(k.v,'_blank','noopener');
- open(`${p.code} ${kind()}`,`<iframe src="${esc(k.v)}" title="PDF preview"></iframe><div class="act">${dl(k)}</div>`)};
+ open(`${p.code} ${kind()}${about(p,k.l)?' · '+about(p,k.l):''}`,`<iframe src="${esc(k.v)}" title="PDF preview"></iframe><div class="act">${dl(k)}</div>`)};
 const text=()=>`Corium ${doc==='sds'?'safety':'technical'} data sheets\n`+chosen().map(p=>{const k=pick(p);return `${p.code} ${p.name} (${k.l.toUpperCase()}): ${url(k.v).split('?')[0]}`}).join('\n');
 const tray=()=>{const a=chosen();open(`${a.length} document${a.length===1?'':'s'}`,`<div id="list">${a.map(p=>`<div class="it"><div><b>${esc(p.code)}</b> ${esc(p.name)}</div>${dl(pick(p),pick(p).l.toUpperCase()+' PDF')}</div>`).join('')}</div><div class="act">${a.length>1?'<button class="go" type="button" id="zip">Download all (ZIP)</button>':''}<button class="no" type="button" id="copy">Copy all links</button><a class="no" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text())}">Send by WhatsApp</a></div>`)};
 const by=i=>all.find(p=>p.id===+i);
