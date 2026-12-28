@@ -117,6 +117,16 @@
    "group": "Clearcoat",
    "sds_date": "",
    "tds_date": ""
+  },
+  {
+   "code": "CX1000",
+   "name": "Corium Matt HS 2-1 Clearcoat",
+   "pack": "",
+   "group": "Clearcoat",
+   "sds_date": "2025-08-25",
+   "tds_date": "",
+   "sds_en": "CX1000-SDS-EN.pdf",
+   "sds_en_v": 1798445123
   }
  ],
  "email": "",
