@@ -66,7 +66,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_date": "",
-   "tds_date": ""
+   "tds_date": "",
+   "sds_en": "CX9800-SDS-EN.pdf",
+   "sds_en_v": 1798445474
   },
   {
    "code": "CX9801",
@@ -74,7 +76,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_date": "",
-   "tds_date": ""
+   "tds_date": "",
+   "sds_en": "CX9801-SDS-EN.pdf",
+   "sds_en_v": 1798445474
   },
   {
    "code": "CX9850",
