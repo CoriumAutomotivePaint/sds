@@ -82,9 +82,13 @@
   },
   {
    "code": "CX9850",
-   "name": "",
+   "name": "HS Productive 2K 2-1 Clearcoat",
    "pack": "",
-   "group": "Clearcoat"
+   "group": "Clearcoat",
+   "sds_en": "CX9850-SDS-EN.pdf",
+   "sds_en_v": 1798448763,
+   "sds_en_date": "2025-12-22",
+   "sds_en_ver": "02"
   },
   {
    "code": "CX9851",
