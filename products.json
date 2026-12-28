@@ -143,6 +143,96 @@
    "sds_en_v": 1798446241,
    "sds_en_date": "2025-08-25",
    "sds_en_ver": "01"
+  },
+  {
+   "code": "CP8500",
+   "name": "PP Primer",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "CP8500-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "02"
+  },
+  {
+   "code": "CP8600",
+   "name": "2K Fast Primer",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "CP8600-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "03"
+  },
+  {
+   "code": "CP8601",
+   "name": "2K Fast Primer Activator",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "CP8601-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2026-06-08",
+   "sds_en_ver": "03"
+  },
+  {
+   "code": "CP8800",
+   "name": "2K HS Primer",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "CP8800-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "03"
+  },
+  {
+   "code": "CP8801",
+   "name": "2K HS Primer Activator",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "CP8801-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "02"
+  },
+  {
+   "code": "CP8900",
+   "name": "Epoxy Primer",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "CP8900-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2026-01-30",
+   "sds_en_ver": "02"
+  },
+  {
+   "code": "CP8901",
+   "name": "Epoxy Primer Activator",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "CP8901-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2025-08-25",
+   "sds_en_ver": "01"
+  },
+  {
+   "code": "P5",
+   "name": "2K Primer",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "P5-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "03"
+  },
+  {
+   "code": "P51",
+   "name": "2K Primer Activator",
+   "pack": "",
+   "group": "Primer",
+   "sds_en": "P51-SDS-EN.pdf",
+   "sds_en_v": 1798448353,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "02"
   }
  ],
  "email": "",
