@@ -35,8 +35,10 @@
    "name": "",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": ""
+   "sds_date": "2025-12-03",
+   "tds_date": "",
+   "sds_en": "CX9401-SDS-EN.pdf",
+   "sds_en_v": 1798445277
   },
   {
    "code": "CX9600",
