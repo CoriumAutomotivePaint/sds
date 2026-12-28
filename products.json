@@ -127,6 +127,16 @@
    "tds_date": "",
    "sds_en": "CX1000-SDS-EN.pdf",
    "sds_en_v": 1798445123
+  },
+  {
+   "code": "CX1001",
+   "name": "Corium Matt HS 2-1 Activator",
+   "pack": "",
+   "group": "Clearcoat",
+   "sds_date": "2025-08-02",
+   "tds_date": "",
+   "sds_en": "CX1001-SDS-EN.pdf",
+   "sds_en_v": 1798445240
   }
  ],
  "email": "",
