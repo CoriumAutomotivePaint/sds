@@ -6,8 +6,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9200-SDS-EN.pdf",
-   "sds_en_v": 1798444574,
-   "sds_en_date": "2025-12-05"
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "03"
   },
   {
    "code": "CX9201",
@@ -15,8 +16,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9201-SDS-EN.pdf",
-   "sds_en_v": 1798444709,
-   "sds_en_date": "2025-12-03"
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "01"
   },
   {
    "code": "CX9400",
@@ -24,8 +26,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9400-SDS-EN.pdf",
-   "sds_en_v": 1798444816,
-   "sds_en_date": "2025-12-03"
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "01"
   },
   {
    "code": "CX9401",
@@ -33,8 +36,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9401-SDS-EN.pdf",
-   "sds_en_v": 1798445277,
-   "sds_en_date": "2025-12-03"
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "01"
   },
   {
    "code": "CX9600",
@@ -42,7 +46,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9600-SDS-EN.pdf",
-   "sds_en_v": 1798445424
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "02"
   },
   {
    "code": "CX9601",
@@ -50,23 +56,29 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9601-SDS-EN.pdf",
-   "sds_en_v": 1798445437
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "01"
   },
   {
    "code": "CX9800",
-   "name": "",
+   "name": "2K HS 2-1 Clearcoat",
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9800-SDS-EN.pdf",
-   "sds_en_v": 1798445474
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-22",
+   "sds_en_ver": "03"
   },
   {
    "code": "CX9801",
-   "name": "",
+   "name": "2K 2-1 Activator",
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX9801-SDS-EN.pdf",
-   "sds_en_v": 1798445474
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-12-03",
+   "sds_en_ver": "01"
   },
   {
    "code": "CX9850",
@@ -98,7 +110,7 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "VX9000-SDS-EN.pdf",
-   "sds_en_v": 1798446131,
+   "sds_en_v": 1798446241,
    "sds_en_date": "2025-12-22",
    "sds_en_ver": "01"
   },
@@ -108,7 +120,7 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "VX9001-SDS-EN.pdf",
-   "sds_en_v": 1798446179,
+   "sds_en_v": 1798446241,
    "sds_en_date": "2025-12-03",
    "sds_en_ver": "01"
   },
@@ -118,7 +130,7 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX1000-SDS-EN.pdf",
-   "sds_en_v": 1798446196,
+   "sds_en_v": 1798446241,
    "sds_en_date": "2025-08-25",
    "sds_en_ver": "01"
   },
@@ -128,8 +140,9 @@
    "pack": "",
    "group": "Clearcoat",
    "sds_en": "CX1001-SDS-EN.pdf",
-   "sds_en_v": 1798445240,
-   "sds_en_date": "2025-08-02"
+   "sds_en_v": 1798446241,
+   "sds_en_date": "2025-08-25",
+   "sds_en_ver": "01"
   }
  ],
  "email": "",
