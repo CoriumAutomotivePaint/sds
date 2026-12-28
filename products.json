@@ -5,48 +5,42 @@
    "name": "Corium 2K 2-1 Clearcoat",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "2025-12-05",
-   "tds_date": "",
    "sds_en": "CX9200-SDS-EN.pdf",
-   "sds_en_v": 1798444574
+   "sds_en_v": 1798444574,
+   "sds_en_date": "2025-12-05"
   },
   {
    "code": "CX9201",
    "name": "Corium 2K 2-1 Activator",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "2025-12-03",
-   "tds_date": "",
    "sds_en": "CX9201-SDS-EN.pdf",
-   "sds_en_v": 1798444709
+   "sds_en_v": 1798444709,
+   "sds_en_date": "2025-12-03"
   },
   {
    "code": "CX9400",
    "name": "Corium 2K 4-1 Clearcoat",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "2025-12-03",
-   "tds_date": "",
    "sds_en": "CX9400-SDS-EN.pdf",
-   "sds_en_v": 1798444816
+   "sds_en_v": 1798444816,
+   "sds_en_date": "2025-12-03"
   },
   {
    "code": "CX9401",
    "name": "Corium 2K 4-1 Activator",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "2025-12-03",
-   "tds_date": "",
    "sds_en": "CX9401-SDS-EN.pdf",
-   "sds_en_v": 1798445277
+   "sds_en_v": 1798445277,
+   "sds_en_date": "2025-12-03"
   },
   {
    "code": "CX9600",
    "name": "Corium Fast 2K 2-1 Clearcoat",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": "",
    "sds_en": "CX9600-SDS-EN.pdf",
    "sds_en_v": 1798445424
   },
@@ -55,8 +49,6 @@
    "name": "Corium Fast 2K 2-1 Activator",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": "",
    "sds_en": "CX9601-SDS-EN.pdf",
    "sds_en_v": 1798445437
   },
@@ -65,8 +57,6 @@
    "name": "",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": "",
    "sds_en": "CX9800-SDS-EN.pdf",
    "sds_en_v": 1798445474
   },
@@ -75,8 +65,6 @@
    "name": "",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": "",
    "sds_en": "CX9801-SDS-EN.pdf",
    "sds_en_v": 1798445474
   },
@@ -84,69 +72,59 @@
    "code": "CX9850",
    "name": "",
    "pack": "",
-   "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": ""
+   "group": "Clearcoat"
   },
   {
    "code": "CX9851",
    "name": "",
    "pack": "",
-   "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": ""
+   "group": "Clearcoat"
   },
   {
    "code": "CX9900",
    "name": "",
    "pack": "",
-   "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": ""
+   "group": "Clearcoat"
   },
   {
    "code": "CX9901",
    "name": "",
    "pack": "",
-   "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": ""
+   "group": "Clearcoat"
   },
   {
    "code": "VX9000",
-   "name": "",
+   "name": "VOC 2K 2-1 Clearcoat",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": ""
+   "sds_en": "VX9000-SDS-EN.pdf",
+   "sds_en_v": 1798446131,
+   "sds_en_date": "2025-12-22",
+   "sds_en_ver": "01"
   },
   {
    "code": "VX9001",
    "name": "",
    "pack": "",
-   "group": "Clearcoat",
-   "sds_date": "",
-   "tds_date": ""
+   "group": "Clearcoat"
   },
   {
    "code": "CX1000",
    "name": "Corium Matt HS 2-1 Clearcoat",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "2025-08-25",
-   "tds_date": "",
    "sds_en": "CX1000-SDS-EN.pdf",
-   "sds_en_v": 1798445123
+   "sds_en_v": 1798445123,
+   "sds_en_date": "2025-08-25"
   },
   {
    "code": "CX1001",
    "name": "Corium Matt HS 2-1 Activator",
    "pack": "",
    "group": "Clearcoat",
-   "sds_date": "2025-08-02",
-   "tds_date": "",
    "sds_en": "CX1001-SDS-EN.pdf",
-   "sds_en_v": 1798445240
+   "sds_en_v": 1798445240,
+   "sds_en_date": "2025-08-02"
   }
  ],
  "email": "",
