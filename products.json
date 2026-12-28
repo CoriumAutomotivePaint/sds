@@ -241,6 +241,56 @@
    "sds_en_v": 1798448353,
    "sds_en_date": "2025-12-03",
    "sds_en_ver": "02"
+  },
+  {
+   "code": "CS6300",
+   "name": "2K Standard Thinner",
+   "pack": "",
+   "group": "Thinner",
+   "sds_en": "CS6300-SDS-EN.pdf",
+   "sds_en_v": 1798448954,
+   "sds_en_date": "2025-12-26",
+   "sds_en_ver": "02"
+  },
+  {
+   "code": "CS6500",
+   "name": "2K Slow Thinner",
+   "pack": "",
+   "group": "Thinner",
+   "sds_en": "CS6500-SDS-EN.pdf",
+   "sds_en_v": 1798448954,
+   "sds_en_date": "2025-12-26",
+   "sds_en_ver": "02"
+  },
+  {
+   "code": "CS6700",
+   "name": "Degreaser",
+   "pack": "",
+   "group": "Thinner",
+   "sds_en": "CS6700-SDS-EN.pdf",
+   "sds_en_v": 1798448954,
+   "sds_en_date": "2025-12-26",
+   "sds_en_ver": "02"
+  },
+  {
+   "code": "CS6900",
+   "name": "2K Slow Thinner",
+   "pack": "",
+   "group": "Thinner",
+   "sds_en": "CS6900-SDS-EN.pdf",
+   "sds_en_v": 1798448954,
+   "sds_en_date": "2025-12-26",
+   "sds_en_ver": "02"
+  },
+  {
+   "code": "AK350",
+   "name": "Blending Thinner",
+   "pack": "",
+   "group": "Thinner",
+   "sds_en": "AK350-SDS-EN.pdf",
+   "sds_en_v": 1798448954,
+   "sds_en_date": "2025-12-26",
+   "sds_en_ver": "02"
   }
  ],
  "email": "",
