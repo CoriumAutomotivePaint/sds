@@ -291,6 +291,16 @@
    "sds_en_v": 1798448954,
    "sds_en_date": "2025-12-26",
    "sds_en_ver": "02"
+  },
+  {
+   "code": "CS6600",
+   "name": "2K Standard Thinner",
+   "pack": "",
+   "group": "Thinner",
+   "sds_en": "CS6600-SDS-EN.pdf",
+   "sds_en_v": 1798451072,
+   "sds_en_date": "2025-12-26",
+   "sds_en_ver": "02"
   }
  ],
  "email": "",
